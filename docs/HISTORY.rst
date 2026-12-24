@@ -15,7 +15,9 @@ CHANGES
     call was guarded. The predicates are now read once, at decoration time.
 
   * Asynchronous predicates are refused with a `TypeError`. They were never
-    awaited, hence always successful.
+    awaited, hence always successful. `constrained`, `with_predicates`,
+    `AnyOf` and `AllOf` refuse the `async def` ones right away, without
+    waiting for a call.
 
   * Errors created with keyword arguments can be copied and pickled.
 
@@ -25,6 +27,12 @@ CHANGES
   * Added the `Constraint` protocol, the `constrained` decorator and the
     `AnyOf` and `AllOf` combinations. `Predicate`, `with_predicates` and `Or`
     still work.
+
+  * Refused arguments are released as soon as the errors are: they were kept
+    in memory until the next garbage collection.
+
+  * Errors use `__slots__`: they are lighter, and `vars(error)` no longer
+    contains the message or the status.
 
   * The package is marked as typed. Python 3.11 or later is required.
 
