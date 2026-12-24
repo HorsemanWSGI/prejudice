@@ -53,7 +53,8 @@ def resolve_constraints(
     try:
         for validator in validators:
             try:
-                result: Any = validator(*args, **kwargs)
+                result: Any = validator(  # type: ignore[func-returns-value]
+                    *args, **kwargs)
                 if result is not None:
                     check_result(validator, result)
             except ConstraintError as exc:
