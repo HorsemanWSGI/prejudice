@@ -56,3 +56,19 @@ def test_httperrors():
     assert errors.json() == (
         '''[{"message": "test 1"}, {"message": "test 2"}]'''
     )
+
+
+def test_httperror_inequality():
+    error = HTTPConstraintError('test', 404)
+    assert error != HTTPConstraintError('test', 400)
+    assert error != HTTPConstraintError('other', 404)
+    assert (error == 'test') is False
+
+    # An HTTP error is never equal to a plain error, in either order.
+    assert error != ConstraintError('test')
+    assert ConstraintError('test') != error
+
+
+def test_httperror_unknown_status():
+    with pytest.raises(ValueError):
+        HTTPConstraintError('test', 999)

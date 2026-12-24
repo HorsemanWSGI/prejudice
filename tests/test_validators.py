@@ -138,10 +138,11 @@ class TestOr:
         document = Document(id='test', content_type='application/json')
         with pytest.raises(ConstraintsErrors) as exc:
             _or(document)
-            assert list(exc.value) == [
-                ConstraintError('Expected text/plain, got application/json.'),
-                ConstraintError('Expected text/html, got application/json.'),
-            ]
+
+        assert list(exc.value) == [
+            ConstraintError('Expected text/plain, got application/json.'),
+            ConstraintError('Expected text/html, got application/json.'),
+        ]
 
     def test_stacked_or(self):
         import pytest
@@ -196,3 +197,68 @@ class TestOr:
             ConstraintError('Expected text/html, got application/json.'),
             ConstraintError('Body is empty.')
         )
+
+    def test_stops_at_first_success(self):
+        calls = []
+
+        def accept(item):
+            calls.append('accept')
+
+        def never_reached(item):
+            calls.append('never_reached')
+
+        assert Or((non_empty_document, accept, never_reached))(
+            Document(id='test')) is None
+        assert calls == ['accept']
+
+
+def min_size(item, *, size):
+    if len(item) < size:
+        raise ConstraintError(f'Expected at least {size} items.')
+
+
+def broken(*args, **kwargs):
+    raise RuntimeError('This is a bug, not a constraint.')
+
+
+class TestArguments:
+
+    def test_resolve_constraints(self):
+        assert resolve_constraints([min_size], 'abc', size=3) is None
+        assert resolve_constraints([min_size], 'abc', size=4) == [
+            ConstraintError('Expected at least 4 items.')
+        ]
+
+    def test_or(self):
+        import pytest
+
+        assert Or((min_size,))('abc', size=3) is None
+        with pytest.raises(ConstraintsErrors) as exc:
+            Or((min_size,))('abc', size=4)
+        assert exc.value == [ConstraintError('Expected at least 4 items.')]
+
+
+class TestUnexpectedErrors:
+
+    def test_resolve_constraints(self):
+        import pytest
+
+        with pytest.raises(RuntimeError):
+            resolve_constraints([broken], None)
+
+    def test_or(self):
+        import pytest
+
+        with pytest.raises(RuntimeError):
+            Or((broken, lambda item: None))(None)
+
+
+def test_resolve_no_validators():
+    assert resolve_constraints([], None) is None
+
+
+def test_resolve_accepts_any_iterable():
+    document = Document(id='test')
+    errors = resolve_constraints(
+        (v for v in (non_empty_document, must_be_real_document)), document)
+    assert len(errors) == 2
