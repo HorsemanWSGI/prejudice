@@ -262,3 +262,16 @@ def test_resolve_accepts_any_iterable():
     errors = resolve_constraints(
         (v for v in (non_empty_document, must_be_real_document)), document)
     assert len(errors) == 2
+
+
+def test_predicate_as_keyword_argument():
+
+    def check(*, predicate):
+        if predicate != 'ok':
+            raise ConstraintError('Not ok.')
+
+    assert Or((check,))(predicate='ok') is None
+    assert resolve_constraints([check], predicate='ok') is None
+    assert resolve_constraints([check], predicate='ko') == [
+        ConstraintError('Not ok.')
+    ]

@@ -134,3 +134,14 @@ def test_metadata_is_preserved():
 
     assert handle_doc.__name__ == 'handle_doc'
     assert handle_doc.__doc__ == 'Handles a document.'
+
+
+def test_predicates_from_a_generator():
+
+    @with_predicates(p for p in [assert_not_empty])
+    def handle_doc(doc):
+        return True
+
+    for _ in range(2):
+        with pytest.raises(ConstraintError):
+            handle_doc(None)

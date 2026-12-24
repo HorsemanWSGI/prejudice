@@ -11,6 +11,19 @@ CHANGES
 
   * The string form of an error is now always its message.
 
+  * `with_predicates` accepts any iterable: with a generator, only the first
+    call was guarded. The predicates are now read once, at decoration time.
+
+  * Asynchronous predicates are refused with a `TypeError`. They were never
+    awaited, hence always successful.
+
+  * Errors created with keyword arguments can be copied and pickled.
+
+  * Added `PredicateError`, the common base of `ConstraintError` and
+    `ConstraintsErrors`.
+
+  * The package is marked as typed. Python 3.11 or later is required.
+
 
 0.1.1 (2023-11-09)
 ------------------

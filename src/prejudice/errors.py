@@ -1,12 +1,23 @@
+import copyreg
 import json
 from http import HTTPStatus
-from typing import List, Iterable, TypeVar
+from typing import List, Iterable, Union
 
 
-HTTPCode = TypeVar('HTTPCode', HTTPStatus, int)
+HTTPCode = Union[HTTPStatus, int]
 
 
-class ConstraintError(Exception):
+class PredicateError(Exception):
+    """Common base of the errors raised by predicates.
+    """
+
+    def __reduce__(self):
+        # The default implementation calls `__init__` with the positional
+        # arguments only: errors created with keywords couldn't be copied.
+        return copyreg.__newobj__, (type(self), *self.args), self.__dict__
+
+
+class ConstraintError(PredicateError):
 
     def __init__(self, message: str):
         if not isinstance(message, str):
@@ -57,7 +68,7 @@ class HTTPConstraintError(ConstraintError):
         return False
 
 
-class ConstraintsErrors(Exception):
+class ConstraintsErrors(PredicateError):
 
     def __init__(self, *errors: ConstraintError):
         self.errors: List[ConstraintError] = list(errors)
