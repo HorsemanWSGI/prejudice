@@ -1,7 +1,7 @@
 CHANGES
 =======
 
-0.2 (unreleased)
+0.2 (2026-12-24)
 ----------------
 
   * Rewritten in pure Python: Cython and a C compiler are no longer needed.
