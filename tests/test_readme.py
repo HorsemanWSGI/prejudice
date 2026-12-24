@@ -10,7 +10,7 @@ def test_examples(capsys):
     blocks = re.findall(
         r'^\.\. code-block:: python\n((?:\n|  .*\n)+)',
         README.read_text(), re.MULTILINE)
-    assert len(blocks) == 3
+    assert len(blocks) == 4
 
     namespace = {'__name__': 'readme'}
     for block in blocks:

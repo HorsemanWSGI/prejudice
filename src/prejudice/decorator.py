@@ -1,27 +1,58 @@
 from functools import wraps
-from typing import Optional
+from typing import Any, Callable, Optional, ParamSpec, TypeVar, Union, overload
 from prejudice.errors import ConstraintError, ConstraintsErrors
-from prejudice.types import Predicates, PredicateErrorHandler
-from prejudice.utils import call_predicate
+from prejudice.types import (
+    Constraint, Error, Predicates, PredicateErrorHandler,
+)
+from prejudice.utils import call_constraint
 
 
-def with_predicates(
-        predicates: Predicates,
-        handler: Optional[PredicateErrorHandler] = None):
-    # The predicates are used at each call: an iterator would be exhausted
-    # after the first one.
-    predicates = tuple(predicates)
+P = ParamSpec('P')
+R = TypeVar('R')
+H = TypeVar('H')
 
-    def predication_wrapper(func):
+
+@overload
+def constrained(
+        *constraints: Constraint,
+        handler: None = None
+) -> Callable[[Callable[P, R]], Callable[P, R]]:
+    ...  # pragma: no cover
+
+
+@overload
+def constrained(
+        *constraints: Constraint,
+        handler: Callable[[Error], H]
+) -> Callable[[Callable[P, R]], Callable[P, Union[R, H]]]:
+    ...  # pragma: no cover
+
+
+def constrained(*constraints: Any, handler: Any = None) -> Any:
+    """Checks the constraints, in order, before each call.
+
+    The first error stops the call. It is raised or, if there is a handler,
+    given to it: the result of the handler is then returned.
+    """
+    def constrain(func):
         @wraps(func)
-        def assert_predicates(*args, **kwargs):
-            for predicate in predicates:
+        def constrained_func(*args, **kwargs):
+            for constraint in constraints:
                 try:
-                    call_predicate(predicate, *args, **kwargs)
+                    call_constraint(constraint, *args, **kwargs)
                 except (ConstraintError, ConstraintsErrors) as exc:
                     if handler is not None:
                         return handler(exc)
                     raise
             return func(*args, **kwargs)
-        return assert_predicates
-    return predication_wrapper
+        return constrained_func
+    return constrain
+
+
+def with_predicates(
+        predicates: Predicates,
+        handler: Optional[PredicateErrorHandler] = None
+) -> Callable[[Callable[P, Any]], Callable[P, Any]]:
+    """Former name of `constrained`, with the constraints in an iterable.
+    """
+    return constrained(*predicates, handler=handler)

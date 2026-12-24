@@ -22,6 +22,10 @@ CHANGES
   * Added `PredicateError`, the common base of `ConstraintError` and
     `ConstraintsErrors`.
 
+  * Added the `Constraint` protocol, the `constrained` decorator and the
+    `AnyOf` and `AllOf` combinations. `Predicate`, `with_predicates` and `Or`
+    still work.
+
   * The package is marked as typed. Python 3.11 or later is required.
 
   * The packaging is now declared in `pyproject.toml`; `setup.py` is gone.
