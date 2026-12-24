@@ -54,7 +54,7 @@ def test_httperrors():
     assert not errors == (error1, error2)
 
     assert errors.json() == (
-        '''[{"message": "test 1"}, {"message": "test 2"}]'''
+        '''[{"message": "test 1"}, {"message": "test 2", "status": 400}]'''
     )
 
 
@@ -67,6 +67,16 @@ def test_httperror_inequality():
     # An HTTP error is never equal to a plain error, in either order.
     assert error != ConstraintError('test')
     assert ConstraintError('test') != error
+
+
+def test_httperror_to_dict():
+    error = HTTPConstraintError('test', 404)
+    assert error.to_dict() == {'message': 'test', 'status': 404}
+
+
+def test_httperror_str():
+    assert str(HTTPConstraintError('test', 404)) == 'test'
+    assert str(HTTPConstraintError(message='test', status=404)) == 'test'
 
 
 def test_httperror_unknown_status():

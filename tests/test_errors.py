@@ -52,3 +52,8 @@ def test_empty_errors():
 def test_error_pickling():
     error = pickle.loads(pickle.dumps(ConstraintError('test')))
     assert error == ConstraintError('test')
+
+
+def test_error_str():
+    assert str(ConstraintError('test')) == 'test'
+    assert str(ConstraintError(message='test')) == 'test'

@@ -18,6 +18,9 @@ class ConstraintError(Exception):
     def message(self) -> str:
         return self._message
 
+    def __str__(self):
+        return self.message
+
     def __eq__(self, error):
         if isinstance(error, self.__class__):
             return error.message == self.message
@@ -38,6 +41,12 @@ class HTTPConstraintError(ConstraintError):
     @property
     def status(self) -> int:
         return self._status
+
+    def to_dict(self):
+        return {
+            **super().to_dict(),
+            "status": self.status
+        }
 
     def __eq__(self, error):
         if isinstance(error, self.__class__):
