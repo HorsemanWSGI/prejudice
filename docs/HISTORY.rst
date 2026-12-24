@@ -24,6 +24,8 @@ CHANGES
 
   * The package is marked as typed. Python 3.11 or later is required.
 
+  * The packaging is now declared in `pyproject.toml`; `setup.py` is gone.
+
 
 0.1.1 (2023-11-09)
 ------------------
