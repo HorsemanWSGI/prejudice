@@ -6,13 +6,20 @@ from typing import List, Iterable, TypeVar
 HTTPCode = TypeVar('HTTPCode', HTTPStatus, int)
 
 
-cdef class ConstraintError(Exception):
-
-    cdef readonly str message
-    cdef object __weakref__ # enable weak referencing support
+class ConstraintError(Exception):
 
     def __init__(self, message: str):
-        self.message = message
+        if not isinstance(message, str):
+            raise TypeError(
+                f"'message' must be a str, got {type(message).__name__}.")
+        self._message = message
+
+    @property
+    def message(self) -> str:
+        return self._message
+
+    def __str__(self):
+        return self.message
 
     def __eq__(self, error):
         if isinstance(error, self.__class__):
@@ -25,13 +32,21 @@ cdef class ConstraintError(Exception):
         }
 
 
-cdef class HTTPConstraintError(ConstraintError):
-
-    cdef readonly unsigned int status
+class HTTPConstraintError(ConstraintError):
 
     def __init__(self, message: str, status: HTTPCode = 400):
-        self.message = message
-        self.status = HTTPStatus(status)
+        super().__init__(message)
+        self._status = int(HTTPStatus(status))
+
+    @property
+    def status(self) -> int:
+        return self._status
+
+    def to_dict(self):
+        return {
+            **super().to_dict(),
+            "status": self.status
+        }
 
     def __eq__(self, error):
         if isinstance(error, self.__class__):
@@ -42,9 +57,7 @@ cdef class HTTPConstraintError(ConstraintError):
         return False
 
 
-cdef class ConstraintsErrors(Exception):
-
-    cdef public list errors
+class ConstraintsErrors(Exception):
 
     def __init__(self, *errors: ConstraintError):
         self.errors: List[ConstraintError] = list(errors)
@@ -62,5 +75,5 @@ cdef class ConstraintsErrors(Exception):
             return self.errors == other
         return False
 
-    cpdef str json(self):
+    def json(self) -> str:
         return json.dumps([e.to_dict() for e in self.errors])
