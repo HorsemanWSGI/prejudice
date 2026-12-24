@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools >= 77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "prejudice"
+version = "0.2"
+license = "ZPL-2.1"
+license-files = ["docs/LICENSE.txt"]
+authors = [{name = "Souheil Chelfouh", email = "trollfot@gmail.com"}]
+maintainers = [{name = "Souheil Chelfouh", email = "trollfot@gmail.com"}]
+classifiers = [
+  "Environment :: Web Environment",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Typing :: Typed"
+]
+description = "Python predicate/guard/validation system."
+requires-python = ">=3.11"
+dependencies = []
+dynamic = ["readme"]
+
+[project.urls]
+"Source Code" = "https://github.com/HorsemanWSGI/prejudice"
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.setuptools.dynamic]
+readme = {file = ["README.rst", "docs/HISTORY.rst"], content-type = "text/x-rst"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+prejudice = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

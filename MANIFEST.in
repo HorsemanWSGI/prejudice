@@ -1,4 +1,1 @@
-recursive-include src *.py *.txt
 recursive-include docs *.txt *.rst
-recursive-include tests *.py
-include *.py *.rst
