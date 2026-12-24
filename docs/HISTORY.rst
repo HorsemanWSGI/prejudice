@@ -1,6 +1,12 @@
 CHANGES
 =======
 
+Unreleased
+----------
+
+  * Rewritten in pure Python: Cython and a C compiler are no longer needed.
+
+
 0.1.1 (2023-11-09)
 ------------------
 

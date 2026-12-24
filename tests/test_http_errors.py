@@ -8,21 +8,22 @@ def test_httperror_malformed():
     with pytest.raises(TypeError) as exc:
         HTTPConstraintError()
 
-    assert str(exc.value) == (
-        "__init__() takes at least 1 positional argument (0 given)"
-    )
+    assert "missing 1 required positional argument: 'message'" in str(
+        exc.value)
 
     with pytest.raises(TypeError) as exc:
         HTTPConstraintError(status=303)
 
-    assert str(exc.value) == (
-        "__init__() takes at least 1 positional argument (0 given)"
-    )
+    assert "missing 1 required positional argument: 'message'" in str(
+        exc.value)
 
     with pytest.raises(ValueError) as exc:
         HTTPConstraintError(message='test', status='abc')
 
     assert str(exc.value) == "'abc' is not a valid HTTPStatus"
+
+    with pytest.raises(TypeError):
+        HTTPConstraintError(message=3)
 
 
 def test_httperror():

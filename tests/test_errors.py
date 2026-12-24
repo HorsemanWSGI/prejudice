@@ -11,6 +11,9 @@ def test_error():
     with pytest.raises(AttributeError) as exc:
         error.message = 'I am immutable'
 
+    with pytest.raises(TypeError):
+        ConstraintError(3)
+
 
 def test_errors():
     error1 = ConstraintError('test 1')
