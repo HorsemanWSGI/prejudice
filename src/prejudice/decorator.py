@@ -4,7 +4,7 @@ from prejudice.errors import ConstraintError, ConstraintsErrors
 from prejudice.types import (
     Constraint, Error, Predicates, PredicateErrorHandler,
 )
-from prejudice.utils import call_constraint
+from prejudice.utils import check_result
 
 
 P = ParamSpec('P')
@@ -39,7 +39,9 @@ def constrained(*constraints: Any, handler: Any = None) -> Any:
         def constrained_func(*args, **kwargs):
             for constraint in constraints:
                 try:
-                    call_constraint(constraint, *args, **kwargs)
+                    result = constraint(*args, **kwargs)
+                    if result is not None:
+                        check_result(constraint, result)
                 except (ConstraintError, ConstraintsErrors) as exc:
                     if handler is not None:
                         return handler(exc)

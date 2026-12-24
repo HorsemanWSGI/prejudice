@@ -11,13 +11,23 @@ class PredicateError(Exception):
     """Common base of the errors raised by predicates.
     """
 
+    __slots__ = ()
+
+    def _state(self):
+        return dict(self.__dict__)
+
     def __reduce__(self):
         # The default implementation calls `__init__` with the positional
         # arguments only: errors created with keywords couldn't be copied.
-        return copyreg.__newobj__, (type(self), *self.args), self.__dict__
+        return copyreg.__newobj__, (type(self), *self.args), self._state()
 
 
 class ConstraintError(PredicateError):
+
+    __slots__ = ('_message',)
+
+    def _state(self):
+        return {**super()._state(), '_message': self._message}
 
     def __init__(self, message: str):
         if not isinstance(message, str):
@@ -45,6 +55,11 @@ class ConstraintError(PredicateError):
 
 class HTTPConstraintError(ConstraintError):
 
+    __slots__ = ('_status',)
+
+    def _state(self):
+        return {**super()._state(), '_status': self._status}
+
     def __init__(self, message: str, status: HTTPCode = 400):
         super().__init__(message)
         self._status = int(HTTPStatus(status))
@@ -69,6 +84,11 @@ class HTTPConstraintError(ConstraintError):
 
 
 class ConstraintsErrors(PredicateError):
+
+    __slots__ = ('errors',)
+
+    def _state(self):
+        return {**super()._state(), 'errors': self.errors}
 
     def __init__(self, *errors: ConstraintError):
         self.errors: List[ConstraintError] = list(errors)

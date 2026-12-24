@@ -26,6 +26,12 @@ CHANGES
     `AnyOf` and `AllOf` combinations. `Predicate`, `with_predicates` and `Or`
     still work.
 
+  * Refused arguments are released as soon as the errors are: they were kept
+    in memory until the next garbage collection.
+
+  * Errors use `__slots__`: they are lighter, and `vars(error)` no longer
+    contains the message or the status.
+
   * The package is marked as typed. Python 3.11 or later is required.
 
   * The packaging is now declared in `pyproject.toml`; `setup.py` is gone.
