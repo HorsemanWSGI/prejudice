@@ -15,7 +15,9 @@ CHANGES
     call was guarded. The predicates are now read once, at decoration time.
 
   * Asynchronous predicates are refused with a `TypeError`. They were never
-    awaited, hence always successful.
+    awaited, hence always successful. `constrained`, `with_predicates`,
+    `AnyOf` and `AllOf` refuse the `async def` ones right away, without
+    waiting for a call.
 
   * Errors created with keyword arguments can be copied and pickled.
 

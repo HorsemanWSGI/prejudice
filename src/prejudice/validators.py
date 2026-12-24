@@ -1,7 +1,9 @@
 from typing import Any, List, Tuple
 from prejudice.errors import ConstraintError, ConstraintsErrors
 from prejudice.types import Constraint, Constraints, Predicate
-from prejudice.utils import check_result, resolve_constraints
+from prejudice.utils import (
+    check_constraints, check_result, resolve_constraints,
+)
 
 
 def check_any(constraints: Constraints, args: Any, kwargs: Any) -> None:
@@ -34,6 +36,7 @@ class AnyOf:
     def __init__(self, *constraints: Constraint) -> None:
         if not constraints:
             raise TypeError('AnyOf requires at least one constraint.')
+        check_constraints(constraints)
         self.constraints = constraints
 
     def __call__(self, /, *args: Any, **kwargs: Any) -> None:
@@ -48,6 +51,7 @@ class AllOf:
     """
 
     def __init__(self, *constraints: Constraint) -> None:
+        check_constraints(constraints)
         self.constraints = constraints
 
     def __call__(self, /, *args: Any, **kwargs: Any) -> None:
