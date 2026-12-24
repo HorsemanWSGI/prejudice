@@ -1,29 +1,31 @@
 from inspect import isawaitable, iscoroutine
 from typing import Any, Optional
 from prejudice.errors import ConstraintError, ConstraintsErrors
-from prejudice.types import Predicate, Predicates
+from prejudice.types import Constraint, Constraints
 
 
-def call_predicate(predicate: Predicate, /, *args, **kwargs) -> Any:
-    """Calls a predicate and refuses the asynchronous ones: as nothing
+def call_constraint(
+        constraint: Constraint, /, *args: Any, **kwargs: Any
+) -> None:
+    """Calls a constraint and refuses the asynchronous ones: as nothing
     awaits them, they would always be successful.
     """
-    result = predicate(*args, **kwargs)
+    result: Any = constraint(  # type: ignore[func-returns-value]
+        *args, **kwargs)
     if isawaitable(result):
         if iscoroutine(result):
             result.close()
         raise TypeError(
-            f'Asynchronous predicates are not supported: {predicate!r}.')
-    return result
+            f'Asynchronous constraints are not supported: {constraint!r}.')
 
 
 def resolve_constraints(
-        validators: Predicates, *args, **kwargs
+        validators: Constraints, *args, **kwargs
 ) -> Optional[ConstraintsErrors]:
     errors = []
     for validator in validators:
         try:
-            call_predicate(validator, *args, **kwargs)
+            call_constraint(validator, *args, **kwargs)
         except ConstraintError as exc:
             errors.append(exc)
         except ConstraintsErrors as exc:
