@@ -29,6 +29,7 @@ dynamic = ["readme"]
 
 [project.optional-dependencies]
 test = ["pytest"]
+lint = ["mypy ~= 2.5"]
 
 [tool.setuptools.dynamic]
 readme = {file = ["README.rst", "docs/HISTORY.rst"], content-type = "text/x-rst"}
@@ -38,6 +39,10 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 prejudice = ["py.typed"]
+
+[tool.mypy]
+files = ["src"]
+warn_unused_ignores = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
